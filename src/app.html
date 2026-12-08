@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMP Exam Simulator</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--muted:#6b7385;--line:#e2e5eb;--acc:#2f5bd3;--acc2:#e8eefc;--ok:#1f8a4c;--okb:#e5f5ec;--bad:#c0392b;--badb:#fbe9e7;--warn:#b7791f;--warnb:#fdf3e1}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d222b;--ink:#e7e9ee;--muted:#9aa2b2;--line:#2e3440;--acc:#7c9cf5;--acc2:#24304a;--ok:#4cc480;--okb:#173326;--bad:#ef6f61;--badb:#3a1f1c;--warn:#e0a84a;--warnb:#3a2f19}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:auto;display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+.brand{font-weight:700;margin-right:auto}
+nav button{background:none;border:0;color:var(--muted);padding:8px 10px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:var(--acc2);color:var(--acc);font-weight:600}
+main{max-width:980px;margin:auto;padding:18px 14px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+h1{font-size:1.5rem;margin:.2em 0 .6em}h2{font-size:1.15rem;margin:.2em 0 .6em}h3{font-size:1rem;margin:1em 0 .4em}
+.muted{color:var(--muted)}.small{font-size:.875rem}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.stat{font-size:1.7rem;font-weight:700}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--acc2);color:var(--acc)}.btn.ghost{background:none;color:var(--muted);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+label.chk{display:inline-flex;gap:6px;align-items:center;margin-right:14px;cursor:pointer}
+select,input[type=number]{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--acc2);color:var(--acc)}
+.tag.P{background:#efe7fb;color:#6b3fc0}.tag.R{background:#e5f1fb;color:#1f6aa5}.tag.B{background:#fdf0e1;color:#a86412}
+@media (prefers-color-scheme:dark){.tag.P{background:#2d2540;color:#b9a0f0}.tag.R{background:#1b2c3c;color:#86bdf0}.tag.B{background:#3a2c1a;color:#f0bf7c}}
+.stem{font-size:1.05rem;margin:10px 0 14px;white-space:pre-wrap}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;margin:8px 0;font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--acc)}
+.opt .l{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.opt.sel{border-color:var(--acc);background:var(--acc2)}.opt.sel .l{background:var(--acc);color:#fff;border-color:var(--acc)}
+.opt.ok{border-color:var(--ok);background:var(--okb)}.opt.ok .l{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badb)}.opt.bad .l{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.expl{border-left:4px solid var(--acc);background:var(--acc2);padding:10px 14px;border-radius:6px;margin-top:12px}
+.expl.ok{border-color:var(--ok);background:var(--okb)}.expl.bad{border-color:var(--bad);background:var(--badb)}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.progress>div{height:100%;background:var(--acc)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}
+.navgrid button{font:inherit;font-size:.8rem;padding:6px 0;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;position:relative}
+.navgrid button.ans{background:var(--acc2);border-color:var(--acc)}
+.navgrid button.cur{outline:2px solid var(--acc)}
+.navgrid button.flag::after{content:"";position:absolute;top:2px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.navgrid button.ok{background:var(--okb);border-color:var(--ok)}.navgrid button.bad{background:var(--badb);border-color:var(--bad)}
+.flagbtn.on{background:var(--warnb);color:var(--warn);border-color:var(--warn)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.fc{perspective:1200px;cursor:pointer;user-select:none}
+.fc-in{position:relative;min-height:240px;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:1.1rem}
+.fc-back{transform:rotateY(180deg);background:var(--acc2)}
+.boxes{display:flex;gap:6px}.boxes div{flex:1;text-align:center;padding:8px 2px;border-radius:8px;background:var(--acc2);font-size:.8rem}
+.boxes b{display:block;font-size:1.2rem}
+.tips li{margin:6px 0}
+.bars .b{display:flex;align-items:center;gap:8px;margin:6px 0}.bars .b span:first-child{width:150px;flex:none}
+.bars .track{flex:1;height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bars .track div{height:100%}
+.kbd{font-family:ui-monospace,monospace;font-size:.8rem;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.hide{display:none!important}
+.badge-x{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--warnb);color:var(--warn);border:1px solid var(--warn);vertical-align:middle}
+.badge-f{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--okb);color:var(--ok);vertical-align:middle}
+.tp{display:inline-block;font-size:.72rem;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:4px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;padding:10px;border:1.5px solid var(--line);border-radius:10px;margin:8px 0}
+.mrow select{width:100%}.mrow.ok{border-color:var(--ok);background:var(--okb)}.mrow.bad{border-color:var(--bad);background:var(--badb)}
+@media(max-width:600px){.mrow{grid-template-columns:1fr}}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}.modal .card{max-width:440px;width:100%;margin:0}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand">PMP Simulator</div>
+<nav class="row" id="nav">
+<button data-v="home">Dashboard</button><button data-v="practice">Practice</button><button data-v="exam">Exam</button><button data-v="match">Matching</button><button data-v="cards">Flashcards</button><button data-v="tips">Tips</button>
+</nav></div></header>
+<main id="app"></main>
+<script>
+/*__QUESTIONS__*/
+/*__FLASHCARDS__*/
+/*__MATCHING__*/
+</script>
+<script>
+"use strict";
+const DOM={P:"People",R:"Process",B:"Business Environment"};
+const DOMW={P:.33,R:.41,B:.26};
+const LET="ABCDE";
+const QMAP=new Map(QUESTIONS.map(q=>[q.id,q]));
+const KEY="pmpsim.v1";
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return{v:1,ans:{},flags:[],exams:[],cards:{},exam:null,rev:{},mt:{}}}
+const DAY=864e5,REVINT=[1,3,7];
+if(!S.rev){S.rev={};for(const[id,r]of Object.entries(S.ans))if(r.last===false)S.rev[id]={s:0,due:0}}
+if(!S.mt)S.mt={};
+const TOPICS=[...new Set(QUESTIONS.flatMap(q=>q.tp||[]))].sort();
+const revDue=()=>Object.entries(S.rev).filter(([id,v])=>v.due<=Date.now()&&QMAP.has(+id)).map(([id])=>+id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+function ask(msg,yes,no,okLabel){const d=document.createElement("div");d.className="modal";d.innerHTML=`<div class="card" role="dialog" aria-modal="true"><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end">${yes?`<button class="btn ghost" data-r="0">Cancel</button>`:""}<button class="btn" data-r="1">${esc(okLabel||"OK")}</button></div></div>`;
+ document.body.appendChild(d);d.querySelector('[data-r="1"]').focus();d.onclick=e=>{const r=e.target.dataset.r;if(r===undefined)return;d.remove();if(r==="1"){yes&&yes()}else{no&&no()}}}
+const note=msg=>ask(msg,null);
+const linkify=t=>esc(t).replace(/https?:\/\/[^\s<)"']+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.length>60?u.slice(0,57)+"…":u}</a>`);
+function explain(q,open){return`${q.t?`<div><b>Key point</b> ${XB}<br>${esc(q.t)}</div>`:""}<details ${open||!q.t?"open":""} style="margin-top:6px"><summary style="cursor:pointer;font-weight:600">Full explanation <span class="badge-f">From your files</span></summary><div class="small" style="white-space:pre-wrap;margin-top:6px">${linkify(q.e)}</div></details>`}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+function record(id,ok){const r=S.ans[id]||(S.ans[id]={c:0,w:0,last:null});ok?r.c++:r.w++;r.last=ok;r.t=Date.now();
+ const v=S.rev[id];if(!ok)S.rev[id]={s:0,due:Date.now()+REVINT[0]*DAY};else if(v){if(v.s+1>=REVINT.length)delete S.rev[id];else S.rev[id]={s:v.s+1,due:Date.now()+REVINT[v.s+1]*DAY}}}
+function topicStats(){const o={};for(const t of TOPICS)o[t]=[0,0];for(const[id,r]of Object.entries(S.ans)){const q=QMAP.get(+id);if(!q||!q.tp)continue;for(const t of q.tp){o[t][1]++;if(r.last)o[t][0]++}}return o}
+function weakTopics(n){const st=topicStats();return TOPICS.filter(t=>st[t][1]>=5).sort((a,b)=>st[a][0]/st[a][1]-st[b][0]/st[b][1]).slice(0,n)}
+const tpTags=q=>(q.tp||[]).map(t=>`<span class="tp">${esc(t)}</span>`).join("");
+function toggleFlag(id){const i=S.flags.indexOf(id);i<0?S.flags.push(id):S.flags.splice(i,1);save()}
+const isFlag=id=>S.flags.includes(id);
+const XB=`<span class="badge-x" title="Written for extra practice, not taken from your PDF files">Not from your files</span>`;
+function fmt(sec){sec=Math.max(0,Math.round(sec));const h=sec/3600|0,m=(sec%3600)/60|0,s=sec%60;return(h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(s).padStart(2,"0")}
+
+/* ---------------- router ---------------- */
+let view="home",timerInt=null;
+document.getElementById("nav").onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
+function go(v){view=v;clearInterval(timerInt);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);
+({home:renderHome,practice:renderPracticeSetup,exam:renderExamHome,cards:renderCardsHome,tips:renderTips,match:renderMatchHome})[v]()}
+const app=()=>document.getElementById("app");
+
+/* ---------------- dashboard ---------------- */
+function domainStats(){const o={P:[0,0],R:[0,0],B:[0,0]};for(const[id,r]of Object.entries(S.ans)){const q=QMAP.get(+id);if(!q)continue;o[q.d][1]++;if(r.last)o[q.d][0]++}return o}
+function renderHome(){
+ const seen=Object.keys(S.ans).length,tot=QUESTIONS.length;
+ const lastOk=Object.values(S.ans).filter(r=>r.last).length;
+ const wrong=Object.values(S.ans).filter(r=>r.last===false).length;
+ const ds=domainStats();
+ const due=cardsDue(null).length;
+ const ex=S.exams.slice(-5).reverse();
+ app().innerHTML=`
+ <h1>Your PMP preparation</h1>
+ ${S.exam?`<div class="card spread" style="border-color:var(--warn)"><div><b>You have an exam in progress.</b><div class="muted small">Your answers and the timer were saved.</div></div><button class="btn" onclick="go('exam')">Resume exam</button></div>`:""}
+ <div class="grid">
+  <div class="card"><div class="muted small">Questions practised</div><div class="stat">${seen} <span class="muted small">/ ${tot}</span></div><div class="progress"><div style="width:${pct(seen,tot)}%"></div></div></div>
+  <div class="card"><div class="muted small">Accuracy (last attempt)</div><div class="stat">${pct(lastOk,seen)}%</div><div class="muted small">target ≥ 75% before booking</div></div>
+  <div class="card"><div class="muted small">Mistakes due for review</div><div class="stat">${revDue().length} <span class="muted small">/ ${Object.keys(S.rev).length} in queue</span></div><button class="btn sec small" ${revDue().length?"":"disabled"} onclick="quickPractice('due')">Review now</button></div>
+  <div class="card"><div class="muted small">Flashcards due</div><div class="stat">${due}</div><button class="btn sec small" onclick="go('cards')">Study cards</button></div>
+ </div>
+ <div class="card"><h2>Accuracy by domain</h2><div class="bars">
+ ${Object.keys(DOM).map(d=>{const[a,b]=ds[d];const p=pct(a,b);return`<div class="b"><span><span class="tag ${d}">${DOM[d]}</span></span><div class="track"><div style="width:${p}%;background:${p>=75?"var(--ok)":p>=60?"var(--warn)":"var(--bad)"}"></div></div><span class="small">${b?p+"% ("+b+")":"—"}</span></div>`}).join("")}
+ </div><p class="muted small">Exam weights since 9 July 2026: People 33%, Process 41%, Business Environment 26% (before: 42 / 50 / 8).</p></div>
+ ${(()=>{const st=topicStats(),wk=weakTopics(3),rows=TOPICS.filter(t=>st[t][1]).sort((a,b)=>st[a][0]/st[a][1]-st[b][0]/st[b][1]);
+  return`<div class="card"><div class="spread"><h2>Accuracy by topic</h2><button class="btn small" ${wk.length?"":"disabled"} onclick="quickPractice('weak')">Practise my weakest topics</button></div>
+  ${wk.length?`<p class="small">Weakest: <b>${wk.map(esc).join(", ")}</b></p>`:`<p class="muted small">Answer at least 5 questions in a topic to see your weak areas.</p>`}
+  <div class="bars">${rows.map(t=>{const[a,b]=st[t],p=pct(a,b);return`<div class="b"><span class="small">${esc(t)}</span><div class="track"><div style="width:${p}%;background:${p>=75?"var(--ok)":p>=60?"var(--warn)":"var(--bad)"}"></div></div><span class="small">${p}% (${b})</span></div>`}).join("")}</div></div>`})()}
+ <div class="card"><div class="spread"><h2>Exam simulations</h2><button class="btn" onclick="go('exam')">New exam</button></div>
+ ${ex.length?`<table><tr><th>Date</th><th>Score</th><th>People</th><th>Process</th><th>Business</th><th>Time</th></tr>${ex.map(e=>`<tr><td>${new Date(e.date).toLocaleDateString()}</td><td><b>${pct(e.score,e.total)}%</b> <span class="muted small">${e.score}/${e.total}</span></td>${["P","R","B"].map(d=>`<td>${e.dom[d]?pct(e.dom[d][0],e.dom[d][1])+"%":"—"}</td>`).join("")}<td>${fmt(e.time)}</td></tr>`).join("")}</table>`:`<p class="muted">No exams yet. Take a full simulation once you have practised at least 300–400 questions.</p>`}
+ </div>
+ <div class="card"><h2>Quick start</h2><div class="row">
+  <button class="btn" onclick="quickPractice('unseen')">20 new questions</button>
+  <button class="btn sec" onclick="quickPractice('mixed')">20 random questions</button>
+  <button class="btn sec" onclick="go('match')">Matching (drag &amp; drop)</button>
+  <button class="btn sec" ${S.flags.length?"":"disabled"} onclick="quickPractice('flag')">Flagged (${S.flags.length})</button>
+ </div></div>
+ <div class="card small muted">Progress is saved in this browser only (localStorage). <button class="btn ghost small" onclick="exportData()">Export progress</button> <label class="btn ghost small">Import<input type="file" accept=".json" class="hide" onchange="importData(this)"></label> <button class="btn ghost small" onclick="resetAll()">Reset all</button></div>`;
+}
+function exportData(){try{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>note("Progress copied to the clipboard (and downloaded if your browser allows). Save it in a .json file to import later."),()=>{})}catch(e){}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="pmp-progress.json";a.click()}
+function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{const s=JSON.parse(t);if(s.v!==1)throw 0;S=s;save();go("home")}).catch(()=>note("Invalid progress file."))}
+function resetAll(){ask("Delete all progress, exam history and flashcard progress?",()=>{S={v:1,ans:{},flags:[],exams:[],cards:{},exam:null,rev:{},mt:{}};save();go("home")},null,"Delete")}
+
+/* ---------------- practice ---------------- */
+let P=null;
+function renderPracticeSetup(){
+ app().innerHTML=`<h1>Practice mode</h1>
+ <div class="card"><p class="muted">Instant feedback and explanation after each question.</p>
+ <h3>Domains</h3>${Object.keys(DOM).map(d=>`<label class="chk"><input type="checkbox" name="dom" value="${d}" checked> ${DOM[d]} <span class="muted small">(${QUESTIONS.filter(q=>q.d===d).length})</span></label>`).join("")}
+ <h3>Topic</h3><select id="tpc"><option value="">All topics</option>${TOPICS.map(t=>`<option>${esc(t)}</option>`).join("")}</select>
+ <h3>Questions</h3><select id="src">
+  <option value="unseen">Not yet answered</option><option value="due">Mistakes due for review (${revDue().length})</option><option value="weak">My 3 weakest topics</option><option value="mixed">All (random)</option><option value="wrong">Answered wrong last time</option><option value="flag">Flagged</option><option value="multi">Multiple-answer only ("Choose two/three")</option><option value="seq">In order (by question number)</option></select>
+ <h3>How many?</h3><select id="cnt"><option>10</option><option selected>20</option><option>50</option><option>100</option><option value="9999">All</option></select>
+ <span id="seqfrom" class="hide"> starting from # <input type="number" id="from" value="1" min="1" max="1401" style="width:90px"></span>
+ <div style="margin-top:16px"><button class="btn" onclick="startPractice()">Start</button></div></div>`;
+ $("#src").onchange=e=>$("#seqfrom").classList.toggle("hide",e.target.value!=="seq");
+}
+function pool(src,doms,tpc){let q=QUESTIONS.filter(x=>doms.includes(x.d)&&(!tpc||(x.tp||[]).includes(tpc)));
+ if(src==="due"){const d=new Set(revDue());q=q.filter(x=>d.has(x.id))}
+ if(src==="weak"){const w=weakTopics(3);q=q.filter(x=>(x.tp||[]).some(t=>w.includes(t)));shuffle(q);q.sort((a,b)=>(!!(S.ans[a.id]&&S.ans[a.id].last))-(!!(S.ans[b.id]&&S.ans[b.id].last)));return q}
+ if(src==="unseen")q=q.filter(x=>!S.ans[x.id]);
+ if(src==="wrong")q=q.filter(x=>S.ans[x.id]&&S.ans[x.id].last===false);
+ if(src==="flag")q=q.filter(x=>isFlag(x.id));
+ if(src==="multi")q=q.filter(x=>x.a.length>1);
+ return src==="seq"?q:shuffle(q.slice())}
+function quickPractice(src){go("practice");$("#src").value=src;startPractice()}
+function startPractice(){
+ const doms=[...document.querySelectorAll("input[name=dom]:checked")].map(i=>i.value);
+ const src=$("#src").value,n=+$("#cnt").value;
+ let q=pool(src,doms,$("#tpc").value);
+ if(src==="seq"){const f=+$("#from").value||1;q=q.filter(x=>x.id>=f)}
+ q=q.slice(0,n);
+ if(!q.length){note("No questions match this selection.");return}
+ P={qs:q.map(x=>x.id),i:0,sel:[],done:false,res:[]};renderPQ()}
+function renderPQ(){
+ const q=QMAP.get(P.qs[P.i]),multi=q.a.length>1;
+ app().innerHTML=`<div class="spread"><div class="muted small">Question ${P.i+1} of ${P.qs.length} · #${q.id}</div><div class="row"><span class="tag ${q.d}">${DOM[q.d]}</span>${tpTags(q)}<button class="btn ghost small flagbtn ${isFlag(q.id)?"on":""}" id="fl">⚑ Flag</button><button class="btn ghost small" onclick="endPractice()">End</button></div></div>
+ <div class="progress" style="margin:8px 0 12px"><div style="width:${pct(P.i,P.qs.length)}%"></div></div>
+ <div class="card"><div class="stem">${esc(q.q)}</div>${multi?`<div class="small" style="color:var(--warn);font-weight:600">Select ${q.a.length} answers</div>`:""}
+ <div id="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${LET[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+ <div id="fb"></div>
+ <div class="row" style="margin-top:14px"><button class="btn" id="sub" disabled>Check answer</button><button class="btn hide" id="nx">${P.i+1<P.qs.length?"Next →":"Finish"}</button></div></div>
+ <p class="muted small">Keys: <span class="kbd">A</span>–<span class="kbd">E</span> select · <span class="kbd">Enter</span> check / next · <span class="kbd">F</span> flag</p>`;
+ P.sel=[];P.done=false;
+ $("#opts").onclick=e=>{const b=e.target.closest(".opt");if(!b||P.done)return;pick(+b.dataset.i)};
+ $("#sub").onclick=checkP;$("#nx").onclick=nextP;
+ $("#fl").onclick=()=>{toggleFlag(q.id);$("#fl").classList.toggle("on",isFlag(q.id))};
+}
+function pick(i){const q=QMAP.get(P.qs[P.i]),multi=q.a.length>1;
+ if(multi){const k=P.sel.indexOf(i);k<0?P.sel.push(i):P.sel.splice(k,1)}else P.sel=[i];
+ document.querySelectorAll("#opts .opt").forEach(b=>b.classList.toggle("sel",P.sel.includes(+b.dataset.i)));
+ $("#sub").disabled=multi?P.sel.length!==q.a.length:!P.sel.length}
+function checkP(){if(P.done)return;const q=QMAP.get(P.qs[P.i]);const ok=sameSet(P.sel,q.a);P.done=true;const inRev=!!S.rev[q.id];
+ record(q.id,ok);P.res.push(ok);save();
+ document.querySelectorAll("#opts .opt").forEach(b=>{const i=+b.dataset.i;b.disabled=true;b.classList.remove("sel");if(q.a.includes(i))b.classList.add("ok");else if(P.sel.includes(i))b.classList.add("bad")});
+ $("#fb").innerHTML=`<div class="expl ${ok?"ok":"bad"}"><b>${ok?"Correct ✓":"Incorrect ✗"}</b>${!ok?` <span class="small">· added to your review queue (back in 1 day)</span>`:inRev?(S.rev[q.id]?` <span class="small">· review step ${S.rev[q.id].s} of 3 passed, next in ${REVINT[S.rev[q.id].s]} days</span>`:` <span class="small">· mastered, removed from the review queue</span>`):""} — Answer: <b>${q.a.map(i=>LET[i]).join(", ")}</b>${explain(q)}</div>`;
+ $("#sub").classList.add("hide");$("#nx").classList.remove("hide");$("#nx").focus()}
+function nextP(){if(P.i+1<P.qs.length){P.i++;renderPQ();window.scrollTo(0,0)}else endPractice()}
+function endPractice(){const c=P.res.filter(Boolean).length,n=P.res.length;
+ app().innerHTML=`<div class="card"><h1>Session complete</h1><div class="stat">${pct(c,n)}%</div><p>${c} correct out of ${n} answered.</p>
+ <div class="row"><button class="btn" onclick="go('practice')">New session</button>${revDue().length?`<button class="btn sec" onclick="quickPractice('due')">Mistakes due now (${revDue().length})</button>`:""}${P.res.some(x=>!x)?`<p class="muted small" style="width:100%">Your wrong answers are in the review queue and will come back after 1, 3 and 7 days.</p>`:""}<button class="btn ghost" onclick="go('home')">Dashboard</button></div></div>`;P=null}
+
+/* ---------------- exam ---------------- */
+const EXAM_N=180,SEC_N=60,BREAK_SEC=10*60;
+const FORMATS={new:{n:180,min:240,w:{P:.33,R:.41,B:.26},label:"2026 exam (from 9 July 2026): 180 questions · 240 min · 33% / 41% / 26%"},
+ old:{n:180,min:230,w:{P:.42,R:.50,B:.08},label:"Previous exam (until 8 July 2026): 180 questions · 230 min · 42% / 50% / 8%"},
+ mini:{n:60,min:80,w:{P:.33,R:.41,B:.26},label:"Mini exam: 60 questions · 80 min · 2026 weights"}};
+function renderExamHome(){
+ if(S.exam){return S.exam.onBreak?renderBreak():renderEQ()}
+ app().innerHTML=`<h1>Full exam simulation</h1>
+ <div class="card"><ul>
+ <li><b>180 questions · 240 minutes</b>, like the PMP exam since 9 July 2026 (the previous format had 230 minutes).</li>
+ <li>Questions are drawn by domain weight: People 33%, Process 41%, Business Environment 26%.</li>
+ <li>3 sections of 60 questions. After sections 1 and 2 you get an optional <b>10-minute break</b> (the timer stops). Once you finish a section, <b>you can't go back to it</b>, just like the real exam.</li>
+ <li>No feedback until the end. Use ⚑ Flag to mark questions for review within the section.</li>
+ <li>Pace: about <b>80 seconds per question</b> (60 questions ≈ 80 min).</li>
+ <li class="muted small">The real exam also has case-study, matching and graphic questions; this simulation uses multiple-choice and multiple-response questions. Practise matching in the Matching tab.</li>
+ </ul>
+ <h3>Question pool</h3><select id="epool"><option value="all">All questions</option><option value="fresh">Prefer questions I haven't seen</option></select>
+ <h3>Format</h3><select id="efmt">${Object.entries(FORMATS).map(([k,f])=>`<option value="${k}">${f.label}</option>`).join("")}</select>
+ <div style="margin-top:16px"><button class="btn" onclick="startExam()">Start exam</button></div></div>`}
+function pickWeighted(n,fresh,W){W=W||DOMW;const cnt={P:Math.round(n*W.P),R:Math.round(n*W.R)};cnt.B=n-cnt.P-cnt.R;const out=[];
+ for(const d of["P","R","B"]){let qs=shuffle(QUESTIONS.filter(q=>q.d===d));if(fresh)qs.sort((a,b)=>(!!S.ans[a.id])-(!!S.ans[b.id]));out.push(...qs.slice(0,cnt[d]).map(q=>q.id))}
+ return shuffle(out)}
+function startExam(){const F=FORMATS[$("#efmt").value],n=F.n;const ids=pickWeighted(n,$("#epool").value==="fresh",F.w);
+ S.exam={ids,ans:{},flags:[],i:0,left:F.min*60,started:Date.now(),sec:0,secs:Math.ceil(n/SEC_N),onBreak:false,breakLeft:0,used:0};save();renderEQ()}
+function secRange(E){const a=E.sec*SEC_N;return[a,Math.min(E.ids.length,a+SEC_N)]}
+function tick(){const E=S.exam;if(!E){clearInterval(timerInt);return}
+ if(E.onBreak){E.breakLeft--;const t=$("#btimer");if(t)t.textContent=fmt(E.breakLeft);if(E.breakLeft<=0)endBreak();}
+ else{E.left--;E.used++;const t=$("#etimer");if(t){t.textContent=fmt(E.left);t.style.color=E.left<600?"var(--bad)":""}if(E.left<=0){finishExam(true);return}}
+ if(E.left%5===0)save()}
+function startTimer(){clearInterval(timerInt);timerInt=setInterval(tick,1000)}
+function renderEQ(){const E=S.exam;const[a,b]=secRange(E);if(E.i<a||E.i>=b)E.i=a;
+ const q=QMAP.get(E.ids[E.i]),multi=q.a.length>1,sel=E.ans[E.i]||[];
+ app().innerHTML=`<div class="card spread" style="padding:12px 16px"><div><b>Section ${E.sec+1} of ${E.secs}</b> · Question ${E.i+1} of ${E.ids.length}</div><div class="row"><span class="muted small">Time left</span><span class="timer" id="etimer">${fmt(E.left)}</span></div></div>
+ <div class="card"><div class="spread"><span class="muted small">#${q.id}</span><button class="btn ghost small flagbtn ${E.flags.includes(E.i)?"on":""}" id="efl">⚑ Flag for review</button></div>
+ <div class="stem">${esc(q.q)}</div>${multi?`<div class="small" style="color:var(--warn);font-weight:600">Select ${q.a.length} answers</div>`:""}
+ <div id="opts">${q.o.map((o,i)=>`<button class="opt ${sel.includes(i)?"sel":""}" data-i="${i}"><span class="l">${LET[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+ <div class="spread" style="margin-top:14px"><button class="btn sec" id="prev" ${E.i<=a?"disabled":""}>← Previous</button>${E.i+1<b?`<button class="btn" id="next">Next →</button>`:`<button class="btn" id="endsec">Review section</button>`}</div></div>
+ <div class="card"><div class="spread"><b class="small">Section navigator</b><span class="muted small">${Object.keys(E.ans).filter(k=>k>=a&&k<b).length}/${b-a} answered · ${E.flags.filter(k=>k>=a&&k<b).length} flagged</span></div>
+ <div class="navgrid" style="margin-top:8px">${Array.from({length:b-a},(_,k)=>a+k).map(k=>`<button data-k="${k}" class="${E.ans[k]&&E.ans[k].length?"ans":""} ${E.flags.includes(k)?"flag":""} ${k===E.i?"cur":""}">${k+1}</button>`).join("")}</div>
+ <div class="row" style="margin-top:12px"><button class="btn ghost small" onclick="reviewSection()">Review section / end section</button><button class="btn ghost small" onclick="ask('Abandon this exam? It will not be saved.',()=>{S.exam=null;save();go('exam')},null,'Abandon')">Abandon</button></div></div>`;
+ $("#opts").onclick=e=>{const bt=e.target.closest(".opt");if(!bt)return;const i=+bt.dataset.i;let s=(E.ans[E.i]||[]).slice();
+  if(multi){const k=s.indexOf(i);k<0?s.push(i):s.splice(k,1)}else s=[i];E.ans[E.i]=s;save();
+  document.querySelectorAll("#opts .opt").forEach(x=>x.classList.toggle("sel",s.includes(+x.dataset.i)));
+  const nb=document.querySelector(`.navgrid button[data-k="${E.i}"]`);if(nb)nb.classList.toggle("ans",s.length>0)};
+ $("#efl").onclick=()=>{const k=E.flags.indexOf(E.i);k<0?E.flags.push(E.i):E.flags.splice(k,1);save();renderEQ()};
+ $("#prev").onclick=()=>{E.i--;renderEQ()};
+ if($("#next"))$("#next").onclick=()=>{E.i++;renderEQ()};
+ if($("#endsec"))$("#endsec").onclick=reviewSection;
+ document.querySelector(".navgrid").onclick=e=>{const k=e.target.dataset.k;if(k!==undefined){E.i=+k;renderEQ()}};
+ startTimer()}
+function reviewSection(){const E=S.exam;const[a,b]=secRange(E);
+ const un=[],fl=[];for(let k=a;k<b;k++){if(!(E.ans[k]&&E.ans[k].length))un.push(k);if(E.flags.includes(k))fl.push(k)}
+ const last=E.sec+1>=E.secs;
+ app().innerHTML=`<div class="card spread" style="padding:12px 16px"><b>Section ${E.sec+1} review</b><span class="timer" id="etimer">${fmt(E.left)}</span></div>
+ <div class="card"><p>${b-a-un.length} of ${b-a} answered.</p>
+ ${un.length?`<p style="color:var(--bad)"><b>Unanswered:</b> ${un.map(k=>`<a href="#" data-k="${k}">${k+1}</a>`).join(", ")}</p>`:""}
+ ${fl.length?`<p style="color:var(--warn)"><b>Flagged:</b> ${fl.map(k=>`<a href="#" data-k="${k}">${k+1}</a>`).join(", ")}</p>`:""}
+ <p class="muted small">There is no penalty for guessing, so never leave a question blank. ${last?"":"After you end this section you can't return to it."}</p>
+ <div class="row"><button class="btn sec" onclick="renderEQ()">Back to questions</button><button class="btn" id="go">${last?"Submit exam":"End section → break"}</button></div></div>`;
+ app().onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k!==undefined&&e.target.tagName==="A"){e.preventDefault();app().onclick=null;E.i=+k;renderEQ()}};
+ $("#go").onclick=()=>{app().onclick=null;if(last)finishExam(false);else{const nx=()=>{E.sec++;E.i=E.sec*SEC_N;E.onBreak=true;E.breakLeft=BREAK_SEC;save();renderBreak()};un.length?ask(un.length+" unanswered question(s). End the section anyway?",nx,null,"End section"):nx()}};
+ startTimer()}
+function renderBreak(){app().innerHTML=`<div class="card" style="text-align:center"><h1>Break</h1><p>Optional 10-minute break. The exam timer is paused.</p><div class="stat timer" id="btimer">${fmt(S.exam.breakLeft)}</div>
+ <p class="muted small">Stand up, drink water, breathe. Next: section ${S.exam.sec+1} of ${S.exam.secs}.</p><button class="btn" onclick="endBreak()">Skip break and continue</button></div>`;startTimer()}
+function endBreak(){S.exam.onBreak=false;save();renderEQ()}
+function finishExam(timeout){const E=S.exam;clearInterval(timerInt);
+ let score=0;const dom={P:[0,0],R:[0,0],B:[0,0]};const det=[];
+ E.ids.forEach((id,k)=>{const q=QMAP.get(id),s=E.ans[k]||[],ok=sameSet(s,q.a);dom[q.d][1]++;if(ok){score++;dom[q.d][0]++}record(id,ok);det.push([id,s,ok])});
+ const res={date:Date.now(),score,total:E.ids.length,dom,time:E.used,det};
+ S.exams.push(res);if(S.exams.length>30)S.exams.shift();S.exam=null;S.exams.forEach((x,i)=>{if(i<S.exams.length-3)delete x.det});save();showResult(res,timeout)}
+function rating(p){return p>=80?["Above Target","var(--ok)"]:p>=70?["Target","var(--ok)"]:p>=60?["Below Target","var(--warn)"]:["Needs Improvement","var(--bad)"]}
+function showResult(r,timeout){const p=pct(r.score,r.total),[rt,col]=rating(p);
+ app().innerHTML=`<div class="card">${timeout?`<p style="color:var(--bad)"><b>Time's up.</b> The exam was submitted automatically.</p>`:""}
+ <h1>Exam result</h1><div class="row"><div class="stat">${p}%</div><span class="tag" style="background:none;border:1px solid ${col};color:${col}">${rt}</span></div>
+ <p>${r.score} / ${r.total} correct · time used ${fmt(r.time)}</p>
+ <div class="bars">${["P","R","B"].map(d=>{const[a,b]=r.dom[d],q=pct(a,b),[t,c]=rating(q);return`<div class="b"><span>${DOM[d]}</span><div class="track"><div style="width:${q}%;background:${c}"></div></div><span class="small">${q}% · ${t}</span></div>`}).join("")}</div>
+ <p class="muted small">PMI doesn't publish a passing score. Consistently scoring <b>75%+</b> on full simulations is a good sign you are ready. These ratings are an estimate.</p>
+ <div class="row"><button class="btn" id="rv">Review answers</button><button class="btn sec" onclick="go('exam')">New exam</button><button class="btn ghost" onclick="go('home')">Dashboard</button></div></div><div id="rvl"></div>`;
+ $("#rv").onclick=()=>{$("#rvl").innerHTML=`<div class="card"><label class="chk"><input type="checkbox" id="onlyw" checked> Show only incorrect</label></div><div id="rvi"></div>`;const draw=()=>{const ow=$("#onlyw").checked;
+  $("#rvi").innerHTML=r.det.map(([id,s,ok],k)=>{if(ow&&ok)return"";const q=QMAP.get(id);return`<div class="card"><div class="spread"><b>Q${k+1} · #${id}</b><span><span class="tag ${q.d}">${DOM[q.d]}</span>${tpTags(q)}</span></div><div class="stem">${esc(q.q)}</div>${q.o.map((o,i)=>`<div class="opt ${q.a.includes(i)?"ok":s.includes(i)?"bad":""}" style="cursor:default"><span class="l">${LET[i]}</span><span>${esc(o)}</span></div>`).join("")}<div class="expl ${ok?"ok":"bad"}"><b>${ok?"Correct":"Your answer: "+(s.length?s.map(i=>LET[i]).join(", "):"none")+" · Correct: "+q.a.map(i=>LET[i]).join(", ")}</b>${explain(q)}</div></div>`}).join("")||`<div class="card">No incorrect answers 🎉</div>`};
+  draw();$("#onlyw").onchange=draw;$("#rv").disabled=true}}
+
+/* ---------------- matching (drag & drop style) ---------------- */
+let M=null;
+const mSrc=m=>m.src==="added"?XB:`<span class="badge-f" title="From your PDF; item wording rebuilt from the official explanation because the original lists are images">From your files · Q${m.n}</span>`;
+function renderMatchHome(){const done=id=>S.mt[id];
+ const row=m=>`<tr><td>${mSrc(m)}</td><td class="small">${esc(m.q.length>110?m.q.slice(0,107)+"…":m.q)}</td><td class="small">${done(m.id)?(done(m.id).last?"✓":"✗"):"—"}</td><td><button class="btn sec small" onclick="startMatch(['${m.id}'])">Start</button></td></tr>`;
+ const f=MATCHING.filter(m=>m.src==="pdf"),a=MATCHING.filter(m=>m.src==="added");
+ app().innerHTML=`<h1>Matching questions</h1>
+ <div class="card"><p>The real exam includes drag-and-drop and matching questions. Here you match each item on the left to the right answer from the list.</p>
+ <p class="muted small"><span class="badge-f">From your files</span> = drag-and-drop questions from your PDF. The item lists were images in the PDF, so their wording was rebuilt from the official explanation. ${XB} = written for extra practice; not part of your PDF files.</p>
+ <div class="row"><button class="btn" onclick="startMatch(shuffle(MATCHING.map(m=>m.id)))">Practise all (${MATCHING.length})</button><button class="btn sec" onclick="startMatch(shuffle(${JSON.stringify(f.map(m=>m.id)).replace(/"/g,"'")}))">Only from my files (${f.length})</button></div></div>
+ <div class="card"><h2>From your files</h2><table>${f.map(row).join("")}</table></div>
+ <div class="card"><h2>Extra concept practice ${XB}</h2><table>${a.map(row).join("")}</table></div>`}
+function startMatch(ids){M={ids,i:0,res:[]};renderMatch()}
+function renderMatch(){const m=MATCHING.find(x=>x.id===M.ids[M.i]);const opts=shuffle([...new Set(m.pairs.map(p=>p[1]))]);
+ app().innerHTML=`<div class="spread"><div class="muted small">Matching ${M.i+1} of ${M.ids.length}</div><div class="row">${mSrc(m)}<span class="tag ${m.d}">${DOM[m.d]}</span><button class="btn ghost small" onclick="go('match')">End</button></div></div>
+ <div class="progress" style="margin:8px 0 12px"><div style="width:${pct(M.i,M.ids.length)}%"></div></div>
+ <div class="card"><div class="stem">${esc(m.q)}</div>
+ ${m.pairs.map((p,k)=>`<div class="mrow" id="mr${k}"><div><b>${esc(p[0])}</b></div><div><select data-k="${k}"><option value="">— choose —</option>${opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select><div class="small mfix"></div></div></div>`).join("")}
+ <div id="mfb"></div><div class="row" style="margin-top:12px"><button class="btn" id="mchk">Check</button><button class="btn hide" id="mnx">${M.i+1<M.ids.length?"Next →":"Finish"}</button></div></div>`;
+ $("#mchk").onclick=()=>{const sels=[...document.querySelectorAll(".mrow select")];if(sels.some(x=>!x.value)){note("Match every item before checking.");return}
+  let all=true;sels.forEach(x=>{const k=+x.dataset.k,ok=x.value===m.pairs[k][1];all=all&&ok;x.disabled=true;const r=$("#mr"+k);r.classList.add(ok?"ok":"bad");if(!ok)r.querySelector(".mfix").innerHTML="Correct: <b>"+esc(m.pairs[k][1])+"</b>"});
+  const r=S.mt[m.id]||(S.mt[m.id]={c:0,w:0});all?r.c++:r.w++;r.last=all;save();M.res.push(all);
+  $("#mfb").innerHTML=`<div class="expl ${all?"ok":"bad"}"><b>${all?"All correct ✓":"Not quite ✗"}</b> <span class="small">(on the exam a matching question is scored as a whole)</span><div style="margin-top:6px">${esc(m.e)}</div></div>`;
+  $("#mchk").classList.add("hide");$("#mnx").classList.remove("hide")};
+ $("#mnx").onclick=()=>{if(M.i+1<M.ids.length){M.i++;renderMatch();window.scrollTo(0,0)}else{const c=M.res.filter(Boolean).length;app().innerHTML=`<div class="card"><h1>Matching complete</h1><p>${c} of ${M.res.length} fully correct.</p><div class="row"><button class="btn" onclick="go('match')">Back</button></div></div>`;M=null}}}
+
+/* ---------------- flashcards (Leitner) ---------------- */
+const INTERVAL=[0,1,3,7,16,35];// days per box 1..5
+const CARDS=FLASHCARDS.map((c,i)=>({id:i,deck:c[0],f:c[1],b:c[2]}));
+const DECKS=[...new Set(CARDS.map(c=>c.deck))];
+function cst(id){return S.cards[id]||{box:0,due:0}}
+function cardsDue(deck){const now=Date.now();return CARDS.filter(c=>(!deck||c.deck===deck)&&cst(c.id).due<=now)}
+let C=null;
+function renderCardsHome(){
+ const boxes=[0,1,2,3,4,5].map(b=>CARDS.filter(c=>cst(c.id).box===b).length);
+ app().innerHTML=`<h1>Flashcards ${XB}</h1><p class="muted small">These flashcards were written for this app as a study summary; they are not taken from your PDF files.</p>
+ <div class="card"><p class="muted">Spaced repetition (Leitner system). Cards you know move up a box and come back later (1 → 3 → 7 → 16 → 35 days). Cards you miss go back to box 1.</p>
+ <div class="boxes"><div><b>${boxes[0]}</b>New</div>${[1,2,3,4,5].map(b=>`<div><b>${boxes[b]}</b>Box ${b}</div>`).join("")}</div></div>
+ <div class="card"><h2>Study</h2><table><tr><th>Deck</th><th>Cards</th><th>Due now</th><th></th></tr>
+ <tr><td><b>All decks</b></td><td>${CARDS.length}</td><td>${cardsDue(null).length}</td><td><button class="btn small" onclick="studyCards(null)">Study</button></td></tr>
+ ${DECKS.map(d=>`<tr><td>${d}</td><td>${CARDS.filter(c=>c.deck===d).length}</td><td>${cardsDue(d).length}</td><td><button class="btn sec small" onclick="studyCards('${d}')">Study</button> <button class="btn ghost small" onclick="browseCards('${d}')">List</button></td></tr>`).join("")}
+ </table></div>`}
+function studyCards(deck,all){let q=all?CARDS.filter(c=>!deck||c.deck===deck):cardsDue(deck);
+ if(!q.length){ask("No cards are due in this deck. Review them all anyway?",()=>studyCards(deck,true),null,"Review all");return}
+ q.sort((a,b)=>cst(a.id).box-cst(b.id).box||Math.random()-.5);
+ C={q:q.map(c=>c.id),i:0,ok:0,deck};renderCard()}
+function renderCard(){const c=CARDS[C.q[C.i]],st=cst(c.id);
+ app().innerHTML=`<div class="spread"><div class="muted small">Card ${C.i+1} / ${C.q.length} · ${c.deck} · ${st.box?"Box "+st.box:"New"}</div><button class="btn ghost small" onclick="go('cards')">End</button></div>
+ <div class="progress" style="margin:8px 0 14px"><div style="width:${pct(C.i,C.q.length)}%"></div></div>
+ <div class="fc" id="fc"><div class="fc-in"><div class="fc-face"><div>${esc(c.f)}</div><div class="muted small" style="margin-top:18px">tap / space to flip</div></div><div class="fc-face fc-back"><div>${esc(c.b)}</div></div></div></div>
+ <div class="row hide" id="grade" style="justify-content:center;margin-top:16px"><button class="btn" style="background:var(--bad)" onclick="gradeCard(false)">✗ Again</button><button class="btn" style="background:var(--ok)" onclick="gradeCard(true)">✓ I knew it</button></div>
+ <p class="muted small" style="text-align:center">Keys: <span class="kbd">Space</span> flip · <span class="kbd">1</span> again · <span class="kbd">2</span> knew it</p>`;
+ $("#fc").onclick=flipCard}
+function flipCard(){const f=$("#fc");if(!f)return;f.classList.toggle("flip");$("#grade").classList.remove("hide")}
+function gradeCard(ok){const c=CARDS[C.q[C.i]],st=cst(c.id);const box=ok?Math.min(5,st.box+1):1;
+ S.cards[c.id]={box,due:Date.now()+INTERVAL[box]*864e5-(INTERVAL[box]?36e5:0)};save();if(ok)C.ok++;
+ if(C.i+1<C.q.length){C.i++;renderCard()}else{app().innerHTML=`<div class="card"><h1>Done!</h1><p>${C.ok} / ${C.q.length} known.</p><div class="row"><button class="btn" onclick="go('cards')">Back to decks</button></div></div>`;C=null}}
+function browseCards(d){app().innerHTML=`<div class="spread"><h1>${esc(d)}</h1><button class="btn ghost" onclick="go('cards')">← Back</button></div>`+CARDS.filter(c=>c.deck===d).map(c=>`<div class="card"><b>${esc(c.f)}</b><div style="margin-top:6px">${esc(c.b)}</div></div>`).join("")}
+
+/* ---------------- tips ---------------- */
+function renderTips(){app().innerHTML=`<h1>Study plan & exam tips ${XB}</h1><p class="muted small">This advice was written for this app; it is not from your PDF files.</p>
+<div class="card tips"><h2>📅 A 6–8 week plan</h2><ol>
+<li><b>Weeks 1–2: foundations.</b> Complete your 35 contact hours. Read the PMBOK Guide 8th ed. (6 principles and 7 performance domains) and the <i>Agile Practice Guide</i>. About half the exam is agile or hybrid. Study one flashcard deck per day.</li>
+<li><b>Weeks 3–5: practice by domain.</b> 50–80 questions a day in Practice mode. Read <b>every</b> explanation, including for the ones you got right. Review your mistakes the next day ("Answered wrong last time").</li>
+<li><b>Week 6: full simulations.</b> One full 180-question exam every 2–3 days under real conditions (no phone, use the breaks). Analyse weak domains between exams.</li>
+<li><b>Final week:</b> mistakes and flagged questions only, plus all flashcards due. Light review the day before. Sleep well.</li>
+<li>Book the exam when you score <b>75%+ on at least 2–3 full simulations</b> in a row.</li></ol></div>
+<div class="card tips"><h2>🧠 How to think like PMI</h2><ul>
+<li><b>Assess before you act.</b> The first step is usually to analyze, review or meet to understand.</li>
+<li><b>Be proactive, not reactive.</b> Prevent problems: risk register, ground rules, communication plan.</li>
+<li><b>Servant leadership.</b> Empower, coach, remove impediments. Don't command, punish or micromanage.</li>
+<li><b>Talk face-to-face (privately)</b> with the person involved before escalating to the sponsor, HR or functional manager.</li>
+<li><b>Follow the process.</b> Changes go through change control (predictive) or the product owner and backlog (agile). Never add scope informally, and never refuse it outright.</li>
+<li><b>Collaborate.</b> The team decides how to do the work. The PO decides what and in which order.</li>
+<li><b>Value focus.</b> Prioritize by business value; deliver incrementally; MVP; get feedback early.</li>
+<li><b>Ethics.</b> Be honest and transparent; comply with laws, regulations and safety, always.</li>
+<li><b>Words that are usually wrong:</b> "immediately escalate", "fire / replace", "ignore", "force", "tell them they must", "work overtime", "cut quality / testing".</li></ul></div>
+<div class="card tips"><h2>🎯 Answering technique</h2><ul>
+<li>Read the <b>last sentence first</b> ("What should the PM do <b>first / next</b>?" or "What should the PM <b>have done</b>?").</li>
+<li>Identify the approach (predictive, agile or hybrid) and where the project is in its life cycle.</li>
+<li>Eliminate the 2 clearly wrong answers, then compare the remaining 2: pick the one that is <b>more proactive, collaborative and in line with process</b>.</li>
+<li>"Choose two/three" questions don't give partial credit. Pick exactly that number.</li>
+<li>Don't over-think or add facts that aren't in the question. Answer from the PMI ideal world, not your company's habits.</li>
+<li>Pace: ~80 sec per question. If one takes more than 2 min, flag it, guess and move on. Never leave blanks.</li></ul></div>
+<div class="card tips"><h2>🧾 Exam day</h2><ul>
+<li>Online: test your system the day before, keep a clear desk, and use a stable connection. In a centre, arrive 30 minutes early with ID.</li>
+<li>Since 9 July 2026 the exam has 180 questions (reported as 170 scored + 10 unscored pretest), <b>240 minutes</b> and 2 optional ten-minute breaks; the timer pauses during breaks. You cannot return to a section once it is finished.</li>
+<li>New domain weights: <b>People 33%, Process 41%, Business Environment 26%</b>. Business Environment (strategy, governance, compliance, benefits, organizational change, AI and sustainability in context) is now much bigger. It is aligned with the <i>PMBOK Guide</i> 8th edition.</li>
+<li>Question types: multiple choice, multiple response, matching, hotspot, drag-and-drop and case-study (several questions about one scenario).</li>
+<li>Use the breaks: drink water, stretch, and reset your focus.</li></ul></div>
+<div class="card small muted"><b>About this question bank:</b> ${QUESTIONS.length} questions from the CertyIQ PMP practice set. Answers and full explanations come from the CertyIQ answer key. "Key point" summaries are short study notes added for quick review. No practice bank is perfect: when an answer seems doubtful, check the PMBOK Guide / Agile Practice Guide. Drag-and-drop, hotspot and chart-only questions are left out because they need images.</div>`}
+
+/* ---------------- keyboard ---------------- */
+document.addEventListener("keydown",e=>{if(document.querySelector(".modal")||e.target.tagName==="INPUT"||e.target.tagName==="SELECT"||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
+ if(view==="practice"&&P&&$("#opts")){const i=LET.toLowerCase().indexOf(k);
+  if(i>=0&&k.length===1&&!P.done&&i<QMAP.get(P.qs[P.i]).o.length){pick(i);e.preventDefault()}
+  else if(k==="enter"){e.preventDefault();P.done?nextP():(!$("#sub").disabled&&checkP())}
+  else if(k==="f")$("#fl").click()}
+ if(view==="cards"&&C&&$("#fc")){if(k===" "){e.preventDefault();flipCard()}else if(k==="1"&&!$("#grade").classList.contains("hide"))gradeCard(false);else if(k==="2"&&!$("#grade").classList.contains("hide"))gradeCard(true)}
+ if(view==="exam"&&S.exam&&!S.exam.onBreak&&$("#opts")){const i=LET.toLowerCase().indexOf(k);if(i>=0&&k.length===1){const b=document.querySelector(`#opts .opt[data-i="${i}"]`);if(b)b.click()}
+  else if(k==="arrowright"){const n=$("#next");if(n)n.click()}else if(k==="arrowleft"){const p=$("#prev");if(p&&!p.disabled)p.click()}}});
+window.addEventListener("beforeunload",save);
+go("home");
+</script>
+</body>
+</html>
