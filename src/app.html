@@ -71,6 +71,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 @media(max-width:600px){.mrow{grid-template-columns:1fr}}
 .btn{min-height:44px}.btn.small{min-height:36px;padding:7px 12px}
 .opt{min-height:48px}
+.speaking{background:var(--acc)!important;color:#fff!important}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .why h4{margin:12px 0 4px;font-size:.95rem}.why p{margin:4px 0 8px}.why .wo{margin:6px 0 10px;padding-left:10px;border-left:3px solid var(--line)}
 .strip{display:flex;align-items:flex-end;gap:1px;height:70px;border-bottom:1px solid var(--line)}.strip span{flex:1;min-width:1px;border-radius:2px 2px 0 0}
 .days{display:flex;gap:4px}.days span{flex:1;height:22px;border-radius:5px;background:var(--line)}.days span.part{background:var(--warn)}.days span.met{background:var(--ok)}
@@ -158,7 +160,7 @@ function fmt(sec){sec=Math.max(0,Math.round(sec));const h=sec/3600|0,m=(sec%3600
 /* ---------------- router ---------------- */
 let view="home",timerInt=null;
 document.getElementById("nav").onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
-function go(v){view=v;clearInterval(timerInt);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);
+function go(v){if(typeof stopSpeak==="function")stopSpeak();view=v;clearInterval(timerInt);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);
 ({home:renderHome,practice:renderPracticeSetup,exam:renderExamHome,cards:renderCardsHome,tips:renderTips,match:renderMatchHome,settings:renderSettings})[v]()}
 const app=()=>document.getElementById("app");
 
@@ -268,32 +270,52 @@ function startPractice(){
  if(src==="seq"){const f=+$("#from").value||1;q=q.filter(x=>x.id>=f)}
  q=q.slice(0,n);
  if(!q.length){note("No questions match this selection.");return}
- P={qs:q.map(x=>x.id),i:0,sel:[],done:false,res:[]};renderPQ()}
+ P={qs:q.map(x=>x.id),i:0,sel:[],done:false,res:[],hist:{},hideX:false};renderPQ()}
 function renderPQ(){
  const q=QMAP.get(P.qs[P.i]),multi=q.a.length>1;
  app().innerHTML=`<div class="spread"><div class="muted small">Question ${P.i+1} of ${P.qs.length} · #${q.id}</div><div class="row"><span class="tag ${q.d}">${DOM[q.d]}</span>${tpTags(q)}<button class="btn ghost small flagbtn ${isFlag(q.id)?"on":""}" id="fl">⚑ Flag</button><button class="btn ghost small" onclick="endPractice()">End</button></div></div>
  <div class="progress" style="margin:8px 0 12px"><div style="width:${pct(P.i,P.qs.length)}%"></div></div>
  <div class="card"><div class="stem">${esc(q.q)}</div>${multi?`<div class="small" style="color:var(--warn);font-weight:600">Select ${q.a.length} answers</div>`:""}
  <div id="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${LET[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+ <div class="tools">${TTS?`<button class="btn ghost small" id="rdq">🔊 Read question</button>`:""}<button class="btn ghost small hide" id="tgx"></button>${TTS?`<button class="btn ghost small hide" id="rdx">🔊 Read explanation</button>`:""}</div>
  <div id="fb"></div>
- <div class="row actbar" style="margin-top:14px"><button class="btn" id="sub" disabled>Check answer</button><button class="btn hide" id="nx">${P.i+1<P.qs.length?"Next →":"Finish"}</button></div></div>
- <p class="muted small">Keys: <span class="kbd">A</span>–<span class="kbd">E</span> select · <span class="kbd">Enter</span> check / next · <span class="kbd">F</span> flag · On a phone: swipe left for the next question after checking.</p>`;
- P.sel=[];P.done=false;
+ <div class="row actbar" style="margin-top:14px"><button class="btn sec" id="pv" ${P.i?"":"disabled"}>← Previous</button><button class="btn" id="sub" disabled>Check answer</button><button class="btn hide" id="nx">${P.i+1<P.qs.length?"Next →":"Finish"}</button></div></div>
+ <p class="muted small">Keys: <span class="kbd">A</span>–<span class="kbd">E</span> select · <span class="kbd">Enter</span> check / next · <span class="kbd">←</span> <span class="kbd">→</span> previous / next · <span class="kbd">H</span> hide / show explanation · <span class="kbd">R</span> read aloud · <span class="kbd">F</span> flag · On a phone: swipe to move between questions.</p>`;
+ stopSpeak();P.sel=[];P.done=false;
+ $("#pv").onclick=prevP;$("#tgx").onclick=toggleX;
+ if($("#rdq"))$("#rdq").onclick=()=>speak(q.q+". "+q.o.map((o,i)=>"Option "+LET[i]+". "+o).join(". "),"rdq");
+ if($("#rdx"))$("#rdx").onclick=()=>speak(explainSpeech(q),"rdx");
  $("#opts").onclick=e=>{const b=e.target.closest(".opt");if(!b||P.done)return;pick(+b.dataset.i)};
  $("#sub").onclick=checkP;$("#nx").onclick=nextP;
  $("#fl").onclick=()=>{toggleFlag(q.id);$("#fl").classList.toggle("on",isFlag(q.id))};
+ const h=P.hist[P.i];if(h){P.sel=h.sel.slice();showFB(q,h.ok,h.msg)}
 }
 function pick(i){const q=QMAP.get(P.qs[P.i]),multi=q.a.length>1;
  if(multi){const k=P.sel.indexOf(i);k<0?P.sel.push(i):P.sel.splice(k,1)}else P.sel=[i];
  document.querySelectorAll("#opts .opt").forEach(b=>b.classList.toggle("sel",P.sel.includes(+b.dataset.i)));
  $("#sub").disabled=multi?P.sel.length!==q.a.length:!P.sel.length}
-function checkP(){if(P.done)return;const q=QMAP.get(P.qs[P.i]);const ok=sameSet(P.sel,q.a);P.done=true;const inRev=!!S.rev[q.id];
+function checkP(){if(P.done)return;const q=QMAP.get(P.qs[P.i]);const ok=sameSet(P.sel,q.a);const inRev=!!S.rev[q.id];
  record(q.id,ok);P.res.push(ok);save();
+ const msg=!ok?`added to your review queue (back in 1 day)`:inRev?(S.rev[q.id]?`review step ${S.rev[q.id].s} of 3 passed, next in ${REVINT[S.rev[q.id].s]} days`:`mastered, removed from the review queue`):"";
+ P.hist[P.i]={sel:P.sel.slice(),ok,msg};showFB(q,ok,msg);$("#nx").focus()}
+function showFB(q,ok,msg){P.done=true;
  document.querySelectorAll("#opts .opt").forEach(b=>{const i=+b.dataset.i;b.disabled=true;b.classList.remove("sel");if(q.a.includes(i))b.classList.add("ok");else if(P.sel.includes(i))b.classList.add("bad")});
- $("#fb").innerHTML=`<div class="expl ${ok?"ok":"bad"}"><b>${ok?"Correct ✓":"Incorrect ✗"}</b>${!ok?` <span class="small">· added to your review queue (back in 1 day)</span>`:inRev?(S.rev[q.id]?` <span class="small">· review step ${S.rev[q.id].s} of 3 passed, next in ${REVINT[S.rev[q.id].s]} days</span>`:` <span class="small">· mastered, removed from the review queue</span>`):""} — Answer: <b>${q.a.map(i=>LET[i]).join(", ")}</b>${explain(q)}</div>`;
- $("#sub").classList.add("hide");$("#nx").classList.remove("hide");$("#nx").focus()}
-function nextP(){if(P.i+1<P.qs.length){P.i++;renderPQ();window.scrollTo(0,0)}else endPractice()}
-function endPractice(){const c=P.res.filter(Boolean).length,n=P.res.length;
+ $("#fb").innerHTML=`<div class="expl ${ok?"ok":"bad"}"><b>${ok?"Correct ✓":"Incorrect ✗"}</b>${msg?` <span class="small">· ${msg}</span>`:""} — Answer: <b>${q.a.map(i=>LET[i]).join(", ")}</b><div id="xbody">${explain(q)}</div></div>`;
+ $("#sub").classList.add("hide");$("#nx").classList.remove("hide");$("#tgx").classList.remove("hide");if($("#rdx"))$("#rdx").classList.remove("hide");paintX()}
+function paintX(){const b=$("#xbody");if(!b)return;b.classList.toggle("hide",P.hideX);$("#tgx").textContent=P.hideX?"👁 Show explanation":"🙈 Hide explanation"}
+function toggleX(){if(!P.done)return;P.hideX=!P.hideX;paintX()}
+function prevP(){if(P.i>0){P.i--;renderPQ();window.scrollTo(0,0)}}
+const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);let spkBtn=null;
+function stopSpeak(){if(!TTS)return;speechSynthesis.cancel();if(spkBtn){const b=$("#"+spkBtn);if(b)b.classList.remove("speaking")}spkBtn=null}
+function speak(text,btn){if(!TTS)return;const again=spkBtn===btn;stopSpeak();if(again)return;
+ const u=new SpeechSynthesisUtterance(text.replace(/https?:\/\/\S+/g,"").replace(/\s+/g," "));u.lang="en-US";u.rate=.95;
+ const v=speechSynthesis.getVoices().find(v=>/^en(-|_)US/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
+ u.onend=u.onerror=()=>{if(spkBtn===btn)stopSpeak()};spkBtn=btn;const b=$("#"+btn);if(b)b.classList.add("speaking");speechSynthesis.speak(u)}
+function explainSpeech(q){const K=q.k,P2=q.p,right=q.a.map(i=>LET[i]).join(" and ");
+ const w=P2.filter((_,i)=>K[i]==="w"),o=P2.filter((_,i)=>K[i]!=="w"&&K[i]!=="r");
+ return "The answer is "+right+". "+w.join(" ")+(o.length?" Why the others are wrong. "+o.join(" "):"")}
+function nextP(){if(P.i+1<P.qs.length){P.i++;renderPQ();window.scrollTo(0,0)}else{stopSpeak();endPractice()}}
+function endPractice(){stopSpeak();const c=P.res.filter(Boolean).length,n=P.res.length;
  app().innerHTML=`<div class="card"><h1>Session complete</h1><div class="stat">${pct(c,n)}%</div><p>${c} correct out of ${n} answered.</p>
  <div class="row"><button class="btn" onclick="go('practice')">New session</button>${revDue().length?`<button class="btn sec" onclick="quickPractice('due')">Mistakes due now (${revDue().length})</button>`:""}${P.res.some(x=>!x)?`<p class="muted small" style="width:100%">Your wrong answers are in the review queue and will come back after 1, 3 and 7 days.</p>`:""}<button class="btn ghost" onclick="go('home')">Dashboard</button></div></div>`;P=null}
 
@@ -548,6 +570,8 @@ document.addEventListener("keydown",e=>{if(document.querySelector(".modal")||e.t
  if(view==="practice"&&P&&$("#opts")){const i=LET.toLowerCase().indexOf(k);
   if(i>=0&&k.length===1&&!P.done&&i<QMAP.get(P.qs[P.i]).o.length){pick(i);e.preventDefault()}
   else if(k==="enter"){e.preventDefault();P.done?nextP():(!$("#sub").disabled&&checkP())}
+  else if(k==="arrowright"&&P.done)nextP();else if(k==="arrowleft")prevP();
+  else if(k==="h")toggleX();else if(k==="r"&&TTS){const b=P.done&&$("#rdx")?$("#rdx"):$("#rdq");if(b)b.click()}
   else if(k==="f")$("#fl").click()}
  if(view==="cards"&&C&&$("#fc")){if(k===" "){e.preventDefault();flipCard()}else if(k==="1"&&!$("#grade").classList.contains("hide"))gradeCard(false);else if(k==="2"&&!$("#grade").classList.contains("hide"))gradeCard(true)}
  if(view==="exam"&&S.exam&&!S.exam.onBreak&&$("#opts")){const i=LET.toLowerCase().indexOf(k);if(i>=0&&k.length===1){const b=document.querySelector(`#opts .opt[data-i="${i}"]`);if(b)b.click()}
@@ -557,7 +581,7 @@ document.addEventListener("touchstart",e=>{if(e.touches.length!==1){tx=null;retu
 document.addEventListener("touchend",e=>{if(tx===null||document.querySelector(".modal"))return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;
  if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6)return;
  if(e.target.closest&&e.target.closest(".strip,select,input,textarea,.fc"))return;
- if(view==="practice"&&P&&P.done&&dx<0)nextP();
+ if(view==="practice"&&P&&$("#opts")){if(dx<0&&P.done)nextP();else if(dx>0)prevP()}
  else if(view==="exam"&&S.exam&&!S.exam.onBreak&&$("#opts")){const b=dx<0?$("#next"):$("#prev");if(b&&!b.disabled)b.click()}},{passive:true});
 window.addEventListener("beforeunload",saveLocal);
 go("home");
