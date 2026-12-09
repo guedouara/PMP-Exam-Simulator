@@ -273,17 +273,18 @@ function startPractice(){
  P={qs:q.map(x=>x.id),i:0,sel:[],done:false,res:[],hist:{},hideX:false};renderPQ()}
 function renderPQ(){
  const q=QMAP.get(P.qs[P.i]),multi=q.a.length>1;
- app().innerHTML=`<div class="spread"><div class="muted small">Question ${P.i+1} of ${P.qs.length} · #${q.id}</div><div class="row"><span class="tag ${q.d}">${DOM[q.d]}</span>${tpTags(q)}<button class="btn ghost small flagbtn ${isFlag(q.id)?"on":""}" id="fl">⚑ Flag</button><button class="btn ghost small" onclick="endPractice()">End</button></div></div>
+ app().innerHTML=`<div class="spread"><div class="muted small">Question ${P.i+1} of ${P.qs.length} · #${q.id}</div><div class="row"><span class="tag ${q.d}">${DOM[q.d]}</span>${tpTags(q)}<button class="btn ghost small flagbtn ${isFlag(q.id)?"on":""}" id="fl">⚑ Flag</button><button class="btn ghost small" id="pv2" ${P.i?"":"disabled"}>← Previous</button><button class="btn ghost small" onclick="endPractice()">End</button></div></div>
  <div class="progress" style="margin:8px 0 12px"><div style="width:${pct(P.i,P.qs.length)}%"></div></div>
  <div class="card"><div class="stem">${esc(q.q)}</div>${multi?`<div class="small" style="color:var(--warn);font-weight:600">Select ${q.a.length} answers</div>`:""}
  <div id="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${LET[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
- <div class="tools">${TTS?`<button class="btn ghost small" id="rdq">🔊 Read question</button>`:""}<button class="btn ghost small hide" id="tgx"></button>${TTS?`<button class="btn ghost small hide" id="rdx">🔊 Read explanation</button>`:""}</div>
+ <div class="tools">${TTS?`<button class="btn sec small" id="rda">🔊 Listen: question + answer + explanation</button><button class="btn ghost small" id="rdq">🔊 Question only</button>`:""}<button class="btn ghost small hide" id="tgx"></button>${TTS?`<button class="btn ghost small hide" id="rdx">🔊 Explanation only</button>`:""}</div>
  <div id="fb"></div>
  <div class="row actbar" style="margin-top:14px"><button class="btn sec" id="pv" ${P.i?"":"disabled"}>← Previous</button><button class="btn" id="sub" disabled>Check answer</button><button class="btn hide" id="nx">${P.i+1<P.qs.length?"Next →":"Finish"}</button></div></div>
  <p class="muted small">Keys: <span class="kbd">A</span>–<span class="kbd">E</span> select · <span class="kbd">Enter</span> check / next · <span class="kbd">←</span> <span class="kbd">→</span> previous / next · <span class="kbd">H</span> hide / show explanation · <span class="kbd">R</span> read aloud · <span class="kbd">F</span> flag · On a phone: swipe to move between questions.</p>`;
  stopSpeak();P.sel=[];P.done=false;
- $("#pv").onclick=prevP;$("#tgx").onclick=toggleX;
- if($("#rdq"))$("#rdq").onclick=()=>speak(q.q+". "+q.o.map((o,i)=>"Option "+LET[i]+". "+o).join(". "),"rdq");
+ $("#pv").onclick=prevP;$("#pv2").onclick=prevP;
+ if($("#rda"))$("#rda").onclick=()=>speak(questionSpeech(q)+" "+explainSpeech(q),"rda");$("#tgx").onclick=toggleX;
+ if($("#rdq"))$("#rdq").onclick=()=>speak(questionSpeech(q),"rdq");
  if($("#rdx"))$("#rdx").onclick=()=>speak(explainSpeech(q),"rdx");
  $("#opts").onclick=e=>{const b=e.target.closest(".opt");if(!b||P.done)return;pick(+b.dataset.i)};
  $("#sub").onclick=checkP;$("#nx").onclick=nextP;
@@ -311,13 +312,16 @@ function speak(text,btn){if(!TTS)return;const again=spkBtn===btn;stopSpeak();if(
  const u=new SpeechSynthesisUtterance(text.replace(/https?:\/\/\S+/g,"").replace(/\s+/g," "));u.lang="en-US";u.rate=.95;
  const v=speechSynthesis.getVoices().find(v=>/^en(-|_)US/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
  u.onend=u.onerror=()=>{if(spkBtn===btn)stopSpeak()};spkBtn=btn;const b=$("#"+btn);if(b)b.classList.add("speaking");speechSynthesis.speak(u)}
+function questionSpeech(q){return q.q+" ... "+q.o.map((o,i)=>"Option "+LET[i]+". "+o).join(" ... ")+" ..."}
 function explainSpeech(q){const K=q.k,P2=q.p,right=q.a.map(i=>LET[i]).join(" and ");
  const w=P2.filter((_,i)=>K[i]==="w"),o=P2.filter((_,i)=>K[i]!=="w"&&K[i]!=="r");
- return "The answer is "+right+". "+w.join(" ")+(o.length?" Why the others are wrong. "+o.join(" "):"")}
+ return "The correct answer is "+right+": "+q.a.map(i=>q.o[i]).join(", and ")+" ... Why it is right. "+w.join(" ")+(o.length?" Why the others are wrong. "+o.join(" "):"")}
 function nextP(){if(P.i+1<P.qs.length){P.i++;renderPQ();window.scrollTo(0,0)}else{stopSpeak();endPractice()}}
-function endPractice(){stopSpeak();const c=P.res.filter(Boolean).length,n=P.res.length;
+let LASTP=null;
+function backToLast(){if(!LASTP)return;P=LASTP;P.i=P.qs.length-1;while(P.i>0&&!P.hist[P.i])P.i--;go("practice");renderPQ()}
+function endPractice(){stopSpeak();LASTP=P;const c=P.res.filter(Boolean).length,n=P.res.length;
  app().innerHTML=`<div class="card"><h1>Session complete</h1><div class="stat">${pct(c,n)}%</div><p>${c} correct out of ${n} answered.</p>
- <div class="row"><button class="btn" onclick="go('practice')">New session</button>${revDue().length?`<button class="btn sec" onclick="quickPractice('due')">Mistakes due now (${revDue().length})</button>`:""}${P.res.some(x=>!x)?`<p class="muted small" style="width:100%">Your wrong answers are in the review queue and will come back after 1, 3 and 7 days.</p>`:""}<button class="btn ghost" onclick="go('home')">Dashboard</button></div></div>`;P=null}
+ <div class="row"><button class="btn sec" onclick="backToLast()">← Back to the questions</button><button class="btn" onclick="go('practice')">New session</button>${revDue().length?`<button class="btn sec" onclick="quickPractice('due')">Mistakes due now (${revDue().length})</button>`:""}${P.res.some(x=>!x)?`<p class="muted small" style="width:100%">Your wrong answers are in the review queue and will come back after 1, 3 and 7 days.</p>`:""}<button class="btn ghost" onclick="go('home')">Dashboard</button></div></div>`;P=null}
 
 /* ---------------- exam ---------------- */
 const EXAM_N=180,SEC_N=60,BREAK_SEC=10*60;
@@ -402,7 +406,8 @@ function showResult(r,timeout){view="exam";const p=pct(r.score,r.total),[rt,col]
  <div class="row"><button class="btn" id="rv">Review answers</button><button class="btn sec" onclick="go('exam')">New exam</button><button class="btn ghost" onclick="go('home')">Dashboard</button></div></div>
  ${timeReport(r)}<div id="rvl"></div>`;
  $("#rv").onclick=()=>{$("#rvl").innerHTML=`<div class="card"><label class="chk"><input type="checkbox" id="onlyw" checked> Show only incorrect</label></div><div id="rvi"></div>`;const draw=()=>{const ow=$("#onlyw").checked;
-  $("#rvi").innerHTML=r.det.map(([id,s,ok],k)=>{if(ow&&ok)return"";const q=QMAP.get(id);if(!q)return"";return`<div class="card" id="rq${k}"><div class="spread"><b>Q${k+1} · #${id}${r.tq?` <span class="muted small">· ${r.tq[k]} s</span>`:""}</b><span><span class="tag ${q.d}">${DOM[q.d]}</span>${tpTags(q)}</span></div><div class="stem">${esc(q.q)}</div>${q.o.map((o,i)=>`<div class="opt ${q.a.includes(i)?"ok":s.includes(i)?"bad":""}" style="cursor:default"><span class="l">${LET[i]}</span><span>${esc(o)}</span></div>`).join("")}<div class="expl ${ok?"ok":"bad"}"><b>${ok?"Correct":"Your answer: "+(s.length?s.map(i=>LET[i]).join(", "):"none")+" · Correct: "+q.a.map(i=>LET[i]).join(", ")}</b>${explain(q)}</div></div>`}).join("")||`<div class="card">No incorrect answers 🎉</div>`};
+  $("#rvi").innerHTML=r.det.map(([id,s,ok],k)=>{if(ow&&ok)return"";const q=QMAP.get(id);if(!q)return"";return`<div class="card" id="rq${k}"><div class="spread"><b>Q${k+1} · #${id}${r.tq?` <span class="muted small">· ${r.tq[k]} s</span>`:""}</b><span><span class="tag ${q.d}">${DOM[q.d]}</span>${tpTags(q)}</span></div><div class="stem">${esc(q.q)}</div>${TTS?`<button class="btn ghost small" id="rl${k}" data-say="${id}">🔊 Listen: question + answer + explanation</button>`:""}${q.o.map((o,i)=>`<div class="opt ${q.a.includes(i)?"ok":s.includes(i)?"bad":""}" style="cursor:default"><span class="l">${LET[i]}</span><span>${esc(o)}</span></div>`).join("")}<div class="expl ${ok?"ok":"bad"}"><b>${ok?"Correct":"Your answer: "+(s.length?s.map(i=>LET[i]).join(", "):"none")+" · Correct: "+q.a.map(i=>LET[i]).join(", ")}</b>${explain(q)}</div></div>`}).join("")||`<div class="card">No incorrect answers 🎉</div>`;
+  $("#rvi").onclick=e=>{const b=e.target.closest("[data-say]");if(!b)return;const q=QMAP.get(+b.dataset.say);speak(questionSpeech(q)+" "+explainSpeech(q),b.id)}};
   draw();$("#onlyw").onchange=draw;$("#rv").disabled=true};
  if(!r.det)$("#rv").disabled=true;
  app().querySelectorAll("[data-goq]").forEach(b=>b.onclick=()=>{if(!$("#rvi"))$("#rv").click();$("#onlyw").checked=false;$("#onlyw").onchange();const el=$("#rq"+b.dataset.goq);if(el)el.scrollIntoView({behavior:"smooth"})})}

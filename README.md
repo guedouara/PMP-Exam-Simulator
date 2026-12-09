@@ -34,7 +34,7 @@ A single-file, offline web app to prepare for the **PMP® (Project Management Pr
 | **Study plan** *(new)* | Set your exam date: countdown, automatic daily goal, streak and advice for each phase. |
 | **Settings** *(new)* | Text size, light/dark theme, sync, backup (file, copy, paste) and reset. |
 | **Sync** *(new)* | Inside Claude, progress is saved privately to your Claude account so it follows you between phone and computer. The offline `index.html` saves on the device only. |
-| **Practice tools** *(new)* | Hide / show the explanation, read the question or the explanation aloud (English voice), and go back to previous questions to review them. |
+| **Practice tools** *(new)* | Hide / show the explanation, one **🔊 Listen** button reads the question, the options, the correct answer and the explanation aloud (English voice; also in exam review); **← Previous** at the top and bottom and **Back to the questions** at the end of a session. |
 | **Phone** *(new)* | Large buttons, sticky Check/Next bar, swipe left/right between questions. |
 
 ## What comes from your files and what does not
