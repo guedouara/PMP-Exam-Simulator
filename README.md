@@ -28,6 +28,13 @@ A single-file, offline web app to prepare for the **PMP® (Project Management Pr
 | **Review queue** *(new)* | Every wrong answer comes back **after 1 day, then 3 days, then 7 days**. It leaves the queue after you answer it right at all three reviews. One wrong answer restarts the cycle. |
 | **Flashcards** | 109 cards in 10 decks with Leitner spaced repetition. |
 | **Tips** | Study plan, the "PMI mindset" rules, answering technique, exam-day advice. |
+| **Explanations** *(new)* | Each answer shows "Why X is right", "Why the others are wrong" (when the official explanation covers them), the full official text and references. |
+| **Time report** *(new)* | After each exam: seconds per question, pace vs the ~80 s target, accuracy by speed, time per section, the 10 slowest questions. Past exams keep their report. |
+| **Readiness** *(new)* | Dashboard estimate from your last 3 full exams: average, each domain, pace and practice coverage, with a checklist. |
+| **Study plan** *(new)* | Set your exam date: countdown, automatic daily goal, streak and advice for each phase. |
+| **Settings** *(new)* | Text size, light/dark theme, sync, backup (file, copy, paste) and reset. |
+| **Sync** *(new)* | Inside Claude, progress is saved privately to your Claude account so it follows you between phone and computer. The offline `index.html` saves on the device only. |
+| **Phone** *(new)* | Large buttons, sticky Check/Next bar, swipe left/right between questions. |
 
 ## What comes from your files and what does not
 
@@ -148,6 +155,7 @@ src/questions.json  ← 1,369 questions: q, o (options), a (answer indexes), d (
 src/matching.js     ← matching exercises (src: "pdf" or "added")
 src/flashcards.js   ← flashcards
 src/topics.py       ← keyword topic tagger (adds "tp" to questions.json)
+src/explain.py      ← splits each official explanation into right / wrong options / references (used by build.py)
 ROADMAP.md          ← suggested features and status
 ```
 
